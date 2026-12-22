@@ -1,80 +1,65 @@
-<h1 align="center">
-  <img alt="dowhile 2021" height="80" title="dowhile 2021" src="./assets/logo.png" />
-</h1>
+# NLW Heat — Mobile (`reactnative-evaluation`)
 
-<p align="center">
-  <img alt="License" src="https://img.shields.io/static/v1?label=license&message=MIT&color=FF008E&labelColor=121214">
-  <img src="https://img.shields.io/static/v1?label=NLW&message=06&color=FF008E&labelColor=121214" alt="NLW 07" />
-</p>
+App mobile do NLW Heat (Rocketseat, DoWhile 2021): mural de mensagens em
+tempo real, login com GitHub e envio de mensagem. Consome a API do projeto
+irmão `nodejs-evaluation` — o endereço está fixo em `src/services/api.ts`
+(`http://192.168.3.2:4000`, IP da rede local da época; ajuste para o IP da
+sua máquina/servidor) e o socket.io no mesmo host.
 
-![cover](./assets/cover.png?style=flat)
+## Stack
 
-## 💻 Projeto
+- Expo SDK 58 / React Native 0.88 / React 19 / TypeScript 5.9
+- expo-auth-session + expo-web-browser (OAuth GitHub, scheme
+  `nlw-heat-mobile`), AsyncStorage 2 (sessão)
+- socket.io-client 4 (tempo real), axios 1
+- moti 0.30 + react-native-reanimated 4/worklets (animação das mensagens)
+- expo-linear-gradient, `@expo/vector-icons`, fonte Roboto,
+  react-native-safe-area-context (insets)
+- SVG via `react-native-svg-transformer` (`metro.config.js`)
 
-Aplicação desenvolvida para o evento DoWhile 2021, onde as pessoas podem acessar e compartilhar suas expectativas para o DoWhile.
+## Como rodar
 
-Nesta versão o usuário poderá realizar login via Github e, após feito o login, enviar mensagens de expectativa para o evento.
+Pré-requisitos: Node.js atual (validado com Node 24), Expo Go ou emulador,
+e a API (`nodejs-evaluation`) acessível no endereço de `src/services/api.ts`
+(ajuste o IP; em aparelho físico não use `localhost`).
 
-Logado ou não, o usuário visualiza em tempo real as mensagens enviadas por outras pessoas dentro da aplicação. As mensagens serão exibidas continuamente e, conforme novas mensagens vão sendo recebidas, as anteriores vão sendo removidas de tela com um tempo de exibição mínimo de 3 segundos, ou seja, toda mensagem fica em tela no mínimo por esse tempo.
-
-## ✨ Tecnologias
-
-- [ ] React Native
-- [ ] Typescript
-- [ ] Expo
-- [ ] Context API
-- [ ] Async Storage
-- [ ] Vector Icons
-- [ ] React Native Svg e Svg Transform
-- [ ] Axios
-- [ ] Gradient colors
-- [ ] Autenticação OAuth2 com Github
-- [ ] Expo Google Fonts
-- [ ] Deep Link
-- [ ] Socket.io
-- [ ] NodeJs
-- [ ] Prisma
-
-## 🛠️ Requisitos Funcionais
-
-- [ ] O usuário deve poder visualizar mensagens enviadas por todos membros em tempo-real;
-- [ ] O usuário deve poder realizar login via Github;
-- [ ] O usuário deve poder enviar uma mensagem de expectativa para o DoWhile;
-
-## 💼 Regras de negócio
-
-- [ ] O usuário só pode enviar mensagens após feito o login;
-- [ ] As mensagens em tempo-real devem ficar no mínimo 3 segundos em tela;
-- [ ] A mensagem deve possuir no máximo 140 caracteres;
-- [ ] A mensagem não deve conter links ou qualquer tipo de formatação, a não ser textos;
-
-## 🎉 Executando o projeto
-
-Utilize o **yarn** ou o **npm install** para instalar as dependências do projeto.
-Em seguida, inicie o projeto.
-
-```cl
-expo start
+```bash
+npm install
+npm start          # QR code para o Expo Go
+npm run android    # ou: npm run ios / npm run web
 ```
 
-Lembre-se de criar as credencias do seu App no Github. Em seguida, defina no arquivo .env do back-end (remova o example do arquivo .env.example).
+## Scripts
 
-Na a API execute para gerar rodar as migrations:
+| Script | O que faz |
+| --- | --- |
+| `npm start` | Servidor de desenvolvimento do Expo |
+| `npm run android` / `ios` / `web` | Inicia mirando a plataforma |
+| `npm run typecheck` | `tsc --noEmit` |
 
-```cl
-yarn prisma migrate dev
+## Estrutura
+
+```
+App.tsx                  # fontes, AuthProvider, Home
+src/
+  screens/Home/          # mural (MessageList + SignInBox/SendMessageForm)
+  components/            # Header, Message (moti), MessageList, Button,
+                         # SignInBox, SendMessageForm, UserPhoto
+  hooks/auth.tsx         # AuthProvider/useAuth (OAuth GitHub + storage)
+  services/api.ts        # axios (baseURL da API)
+  theme/ utils/ assets/ @types/
+app.json                 # nome/slug/scheme nlw-heat-mobile
 ```
 
-Em seguida, execute o servidor com:
+## Status
 
-```cl
-yarn dev
-```
-
-Lembre-se de atualizar o endereço IP no arquivo da api.ts da pasta service do App.
-
-## 📄 Licença
-
-Esse projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE.md) para mais detalhes.
-
-</div>
+Projeto de estudo, atualizado em 2026-12-21: Expo SDK 43 → 58
+(RN 0.88, React 19, Reanimated 4, moti 0.30), `expo-app-loading` e
+`expo-random` removidos, `AuthSession.startAsync` (removido) migrado para
+`WebBrowser.openAuthSessionAsync` + `makeRedirectUri`,
+`react-native-iphone-x-helper` substituído por insets do
+safe-area-context. Validado com `npm run typecheck` e
+`npx expo export --platform android`.
+Lockfile: `package-lock.json` (npm); `yarn.lock`/`yarn-error.log` legados
+removidos. Sem testes automatizados; login/mensagens dependem da API e do
+app OAuth do GitHub configurado com o redirect do scheme.

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as AuthSessions from "expo-auth-session";
+import { makeRedirectUri } from "expo-auth-session";
+import * as WebBrowser from "expo-web-browser";
 import { api } from "../services/api";
 
 const CLIENT_ID = "68b4f5f57b2ebdb7c64b";
@@ -31,14 +32,6 @@ type AuthResponse = {
   user: User;
 };
 
-type AuthorizationResponse = {
-  params: {
-    code?: string;
-    error?: string;
-  };
-  type?: string;
-};
-
 export const AuthContext = createContext({} as AuthContextData);
 
 function AuthProvider({ children }: AuthProviderProps) {
@@ -48,17 +41,21 @@ function AuthProvider({ children }: AuthProviderProps) {
   async function signIn() {
     try {
       setIsSigningIn(true);
-      const authUrl = `https://github.com/login/oauth/authorize?client_id=${CLIENT_ID}&scope=${SCOPE}`;
-      const authSessionResponse = (await AuthSessions.startAsync({
+      const redirectUri = makeRedirectUri({ scheme: "nlw-heat-mobile" });
+      const authUrl = `https://github.com/login/oauth/authorize?client_id=${CLIENT_ID}&scope=${SCOPE}&redirect_uri=${encodeURIComponent(redirectUri)}`;
+      const authSessionResponse = await WebBrowser.openAuthSessionAsync(
         authUrl,
-      })) as AuthorizationResponse;
+        redirectUri
+      );
 
-      if (
-        authSessionResponse.type === "success" &&
-        authSessionResponse.params.error !== "access_denied"
-      ) {
+      const code =
+        authSessionResponse.type === "success"
+          ? new URL(authSessionResponse.url).searchParams.get("code")
+          : null;
+
+      if (code) {
         const authResponse = await api.post("/authenticate", {
-          code: authSessionResponse.params.code,
+          code,
         });
         const { user, token } = authResponse.data as AuthResponse;
 
