@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { getBottomSpace } from "react-native-iphone-x-helper";
+import { initialWindowMetrics } from "react-native-safe-area-context";
 import { COLORS } from "../../theme";
 
 export const styles = StyleSheet.create({
@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
     width: "100%",
     height: 184,
     backgroundColor: COLORS.BLACK_TERTIARY,
-    paddingBottom: getBottomSpace() + 16,
+    paddingBottom: (initialWindowMetrics?.insets.bottom ?? 0) + 16,
     paddingTop: 16,
     paddingHorizontal: 24,
   },

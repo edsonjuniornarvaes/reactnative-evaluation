@@ -24,7 +24,10 @@ export function Message({ data }: Props) {
     <MotiView
       from={{ opacity: 0, translateY: -50 }}
       animate={{ opacity: 1, translateY: 0 }}
-      transition={{ type: "timing", duration: 700 }}
+      transition={{
+        opacity: { type: "timing", duration: 700 },
+        translateY: { type: "timing", duration: 700 },
+      }}
       style={styles.container}
     >
       <Text style={styles.message}>{data.text}</Text>

@@ -5,7 +5,6 @@ import {
   Roboto_400Regular,
   Roboto_700Bold,
 } from "@expo-google-fonts/roboto";
-import AppLoading from "expo-app-loading";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider } from "./src/hooks/auth";
 import { Home } from "./src/screens/Home";
@@ -17,12 +16,12 @@ export default function App() {
   });
 
   if (!fontsLoaded) {
-    return <AppLoading />;
+    return null;
   }
 
   return (
     <AuthProvider>
-      <StatusBar style="light" translucent backgroundColor="transparent" />
+      <StatusBar style="light" />
       <Home />
     </AuthProvider>
   );
